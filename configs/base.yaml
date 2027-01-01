@@ -1,0 +1,6 @@
+model_id: example/model
+precision: fp32
+seed: 82
+world_size: 1
+batch_size: 1
+seq_len: 128
