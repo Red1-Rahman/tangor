@@ -1,4 +1,7 @@
 """Validated, config-first inputs for baseline runs."""
+
+from __future__ import annotations
+
 from pathlib import Path
 from typing import Literal
 
@@ -24,3 +27,12 @@ def load_config(path: str | Path) -> RunConfig:
     with Path(path).open(encoding="utf-8") as stream:
         data = yaml.safe_load(stream)
     return RunConfig.model_validate(data)
+
+
+class TrainStepConfig(BaseModel):
+    """Validated options for one gradient-accumulated training step."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    grad_accum_steps: int = Field(default=1, gt=0)
+    activation_checkpointing: bool = False

@@ -21,6 +21,16 @@ def test_two_rank_gloo(tmp_path):
         "x = torch.tensor([int(sys.argv[2]) + 1])\n"
         "d.all_reduce(x)\n"
         "assert x.item() == 3\n"
+        "from tangor.config import TrainStepConfig\n"
+        "from tangor.train.fsdp_runner import train_step\n"
+        "model = torch.nn.Linear(1, 1, bias=False)\n"
+        "torch.nn.init.zeros_(model.weight)\n"
+        "model = torch.nn.parallel.DistributedDataParallel(model)\n"
+        "optimizer = torch.optim.SGD(model.parameters(), lr=0.1)\n"
+        "inputs = torch.ones(1, 1)\n"
+        "targets = torch.tensor([[float(sys.argv[2])]])\n"
+        "train_step(model, optimizer, [(inputs, targets)], torch.nn.MSELoss(), TrainStepConfig())\n"
+        "assert torch.allclose(model.module.weight, torch.tensor([[0.1]]))\n"
         "d.destroy_process_group()\n", encoding="utf-8"
     )
     rendezvous = (tmp_path / "rendezvous").resolve().as_uri()
